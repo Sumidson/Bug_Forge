@@ -1,26 +1,12 @@
 {
-  "name": "bug_forge",
-  "version": "0.1.0",
+  "name": "bugforge",
   "private": true,
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "dev": "npm run dev --workspace @bugforge/platform",
+    "build": "npm run build --workspace @bugforge/platform",
+    "start": "npm run start --workspace @bugforge/platform",
+    "lint": "npm run lint --workspace @bugforge/platform",
+    "typecheck": "npm run typecheck --workspace @bugforge/platform"
   }
 }
