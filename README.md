@@ -83,3 +83,17 @@ These live checks require project credentials, email delivery and the migration 
 - `apps/findesk` — future finance practice application
 - `packages/shared` — shared contracts and utilities
 - `supabase/migrations` — version-controlled database schema changes
+
+## ShopFlow submodule
+
+Clone the platform and ShopFlow together:
+
+```bash
+git clone --recurse-submodules https://github.com/Sumidson/Bug_Forge.git
+cd Bug_Forge
+git submodule update --init --recursive
+npm install
+npm run dev:shopflow
+```
+
+After cloning the main repo without submodules, run `git submodule update --init --recursive`. ShopFlow development and pointer-update commands are documented in [`apps/shopflow/README.md`](apps/shopflow/README.md).

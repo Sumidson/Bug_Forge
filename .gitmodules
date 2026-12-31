@@ -1,0 +1,3 @@
+[submodule "apps/shopflow"]
+	path = apps/shopflow
+	url = https://github.com/Sumidson/Shop-Flow-.git
