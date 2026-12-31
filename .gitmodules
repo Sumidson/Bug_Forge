@@ -5,3 +5,7 @@
 	path = apps/tripdesk
 	url = https://github.com/Sumidson/Trip-Desk.git
 	branch = main
+[submodule "apps/findesk"]
+	path = apps/findesk
+	url = https://github.com/Sumidson/FinDesk.git
+	branch = main

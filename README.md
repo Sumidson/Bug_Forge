@@ -40,9 +40,11 @@ Open <http://localhost:3000>.
 npm run dev        # Start the platform in development mode
 npm run dev:shopflow # Start ShopFlow on port 3001
 npm run dev:tripdesk # Start TripDesk on port 3002
+npm run dev:findesk # Start FinDesk on port 3003
 npm run build      # Create a production build
 npm run build:shopflow # Create a ShopFlow production build
 npm run build:tripdesk # Create a TripDesk production build
+npm run build:findesk # Create a FinDesk production build
 npm run start      # Serve the production build
 npm run start:shopflow # Serve ShopFlow on port 3001
 npm run lint       # Run ESLint
@@ -51,6 +53,8 @@ npm run lint:shopflow
 npm run typecheck:shopflow
 npm run lint:tripdesk
 npm run typecheck:tripdesk
+npm run lint:findesk
+npm run typecheck:findesk
 ```
 
 To run a command directly in the platform workspace, use `npm run <command> --workspace @bugforge/platform`.
@@ -84,7 +88,7 @@ These live checks require project credentials, email delivery and the migration 
 - `apps/platform` — public site, authentication and future QA workspace
 - `apps/shopflow` — ShopFlow e-commerce practice application (v1.0.0)
 - `apps/tripdesk` — TripDesk travel booking practice application
-- `apps/findesk` — future finance practice application
+- `apps/findesk` — FinDesk financial QA practice application
 - `packages/shared` — shared contracts and utilities
 - `supabase/migrations` — version-controlled database schema changes
 
@@ -114,3 +118,16 @@ npm run dev:tripdesk
 ```
 
 If the repository was cloned without submodules, run `git submodule update --init --recursive`. Develop TripDesk inside `apps/tripdesk`, commit and push its changes from that directory, then commit and push the changed submodule pointer from the BugForge root. See [`apps/tripdesk/README.md`](apps/tripdesk/README.md) for application routes and simulator limitations.
+
+## FinDesk submodule
+
+Clone BugForge with FinDesk initialized:
+
+```bash
+git clone --recurse-submodules https://github.com/Sumidson/Bug_Forge.git
+cd Bug_Forge
+npm install
+npm run dev:findesk
+```
+
+Open <http://localhost:3003>. If you already cloned BugForge without submodules, run `git submodule update --init --recursive`. Develop FinDesk in `apps/findesk`, publish its commit from that submodule, then commit and push the updated pointer from the BugForge root. See [`apps/findesk/README.md`](apps/findesk/README.md) for the standalone command and simulator limits.

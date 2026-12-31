@@ -7,17 +7,22 @@
     "dev:platform": "npm run dev --workspace @bugforge/platform",
     "dev:shopflow": "npm run dev --workspace @bugforge/shopflow -- --port 3001",
     "dev:tripdesk": "npm run dev --workspace @bugforge/tripdesk -- --port 3002",
+    "dev:findesk": "npm run dev --workspace @bugforge/findesk -- --port 3003",
     "build": "npm run build --workspace @bugforge/platform",
     "build:shopflow": "npm run build --workspace @bugforge/shopflow",
     "build:tripdesk": "npm run build --workspace @bugforge/tripdesk",
+    "build:findesk": "npm run build --workspace @bugforge/findesk",
     "start": "npm run start --workspace @bugforge/platform",
     "start:shopflow": "npm run start --workspace @bugforge/shopflow -- --port 3001",
     "start:tripdesk": "npm run start --workspace @bugforge/tripdesk -- --port 3002",
+    "start:findesk": "npm run start --workspace @bugforge/findesk -- --port 3003",
     "lint": "npm run lint --workspace @bugforge/platform",
     "typecheck": "npm run typecheck --workspace @bugforge/platform",
     "lint:shopflow": "npm run lint --workspace @bugforge/shopflow",
     "typecheck:shopflow": "npm run typecheck --workspace @bugforge/shopflow",
     "lint:tripdesk": "npm run lint --workspace @bugforge/tripdesk",
-    "typecheck:tripdesk": "npm run typecheck --workspace @bugforge/tripdesk"
+    "typecheck:tripdesk": "npm run typecheck --workspace @bugforge/tripdesk",
+    "lint:findesk": "npm run lint --workspace @bugforge/findesk",
+    "typecheck:findesk": "npm run typecheck --workspace @bugforge/findesk"
   }
 }
