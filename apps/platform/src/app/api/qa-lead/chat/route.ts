@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { claimAiRequest, finishAiRequest, jsonError } from "@/lib/qa-lead/usage";
-import { streamGemini } from "@/lib/qa-lead/provider";
+import { streamGroq } from "@/lib/qa-lead/provider";
 import { ruleChatReply } from "@/lib/qa-lead/rules-engine";
 
 export const runtime = "nodejs";
@@ -72,12 +72,12 @@ export async function POST(request: Request) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let reply = "";
-      let provider: "gemini" | "rules" = "rules";
+      let provider: "groq" | "rules" = "rules";
       try {
         try {
-          for await (const chunk of streamGemini(input, systemInstruction)) {
+          for await (const chunk of streamGroq(input, systemInstruction)) {
             reply += chunk;
-            provider = "gemini";
+            provider = "groq";
             controller.enqueue(sse({ delta: chunk }));
           }
         } catch { /* no provider text reached the learner; switch to deterministic feedback */ }
@@ -85,11 +85,11 @@ export async function POST(request: Request) {
           reply = ruleChatReply(message, profile?.qa_experience_level || "beginner", assignmentTitle);
           controller.enqueue(sse({ replace: reply, provider: "rules" }));
         }
-        const storedReply = provider === "rules" ? "Rule-based guidance (Gemini unavailable).\n\n" + reply : reply.slice(0, 5000);
+        const storedReply = provider === "rules" ? "Rule-based guidance (Groq unavailable).\n\n" + reply : reply.slice(0, 5000);
         const { error } = await supabase.from("qa_lead_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: storedReply, source: provider });
         if (error) throw new Error("Message persistence failed");
         await finishAiRequest(supabase, requestId, provider, storedReply.length);
-        controller.enqueue(sse({ done: true, conversationId, provider, fallbackLabel: provider === "rules" ? "Rule-based guidance (Gemini unavailable)." : null }));
+        controller.enqueue(sse({ done: true, conversationId, provider, fallbackLabel: provider === "rules" ? "Rule-based guidance (Groq unavailable)." : null }));
       } catch {
         controller.enqueue(sse({ error: "The response could not be saved. Retry your question." }));
       } finally { controller.close(); }

@@ -145,7 +145,7 @@ create policy qa_lead_conversations_own on public.qa_lead_conversations for all 
 create table if not exists public.qa_lead_messages(
  id uuid primary key default gen_random_uuid(), conversation_id uuid not null, user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  role text not null check(role in ('user','assistant')), content text not null check(length(trim(content)) between 1 and 6000),
- source text not null default 'gemini' check(source in ('gemini','rules')), created_at timestamptz not null default now(),
+ source text not null default 'groq' check(source in ('groq','gemini','rules')), created_at timestamptz not null default now(),
  foreign key(conversation_id,user_id) references public.qa_lead_conversations(id,user_id) on delete cascade
 );
 create index if not exists qa_lead_messages_conversation_idx on public.qa_lead_messages(user_id,conversation_id,created_at);
@@ -164,7 +164,7 @@ create trigger qa_lead_messages_touch_conversation after insert on public.qa_lea
 create table if not exists public.qa_feedback(
  id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  assignment_id uuid, bug_report_id uuid, test_case_id uuid,
- kind text not null check(kind in ('bug_report','test_case')), provider text not null check(provider in ('gemini','rules')),
+ kind text not null check(kind in ('bug_report','test_case')), provider text not null check(provider in ('groq','gemini','rules')),
  quality_score integer check(quality_score between 0 and 100), feedback jsonb not null check(jsonb_typeof(feedback)='object'),
  created_at timestamptz not null default now(),
  check((kind='bug_report' and bug_report_id is not null and test_case_id is null) or (kind='test_case' and test_case_id is not null and bug_report_id is null))
@@ -180,7 +180,7 @@ create policy qa_feedback_insert_own on public.qa_feedback for insert to authent
 
 create table if not exists public.ai_usage_logs(
  id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
- request_id uuid not null, provider text not null check(provider in ('gemini','rules')),
+ request_id uuid not null, provider text not null check(provider in ('groq','gemini','rules')),
  feature text not null check(feature in ('chat','bug_report_feedback','test_case_feedback')),
  input_chars integer not null check(input_chars between 0 and 30000), output_chars integer not null check(output_chars between 0 and 6000),
  created_at timestamptz not null default now(), unique(user_id,request_id)
@@ -214,7 +214,7 @@ grant execute on function public.qa_lead_claim_request(uuid,text,integer) to aut
 create or replace function public.qa_lead_finish_request(p_request_id uuid,p_provider text,p_output_chars integer)
 returns void language plpgsql security definer set search_path='' as $$
 begin
- if auth.uid() is null or p_provider not in ('gemini','rules') or p_output_chars not between 0 and 6000 then raise exception 'Invalid request' using errcode='42501'; end if;
+ if auth.uid() is null or p_provider not in ('groq','gemini','rules') or p_output_chars not between 0 and 6000 then raise exception 'Invalid request' using errcode='42501'; end if;
  update public.ai_usage_logs set provider=p_provider,output_chars=p_output_chars where user_id=auth.uid() and request_id=p_request_id;
 end;
 $$;

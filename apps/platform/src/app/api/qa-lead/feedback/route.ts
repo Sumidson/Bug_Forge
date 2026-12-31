@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const kind = body.kind as "bug_report" | "test_case";
   const requestId = crypto.randomUUID();
   let feedback: Record<string, unknown>;
-  let provider: "gemini" | "rules";
+  let provider: "groq" | "rules";
   let recordId: string;
   let inputChars = 0;
 

@@ -5,12 +5,12 @@ import { Bot, LoaderCircle, MessageCircle, Plus, Send, UserRound } from "lucide-
 
 type Conversation={id:string;title:string;updated_at:string};
 type Message={id:string;role:"user"|"assistant";content:string;source:string;created_at:string};
-type EventData={delta?:string;replace?:string;provider?:"gemini"|"rules";done?:boolean;conversationId?:string;fallbackLabel?:string|null;error?:string};
+type EventData={delta?:string;replace?:string;provider?:"groq"|"rules";done?:boolean;conversationId?:string;fallbackLabel?:string|null;error?:string};
 export function MentorChat({initialConversations,assignments,learnerName}:{initialConversations:Conversation[];assignments:Array<{id:string;title:string}>;learnerName:string}){
  const [conversations,setConversations]=useState(initialConversations);const [conversationId,setConversationId]=useState(initialConversations[0]?.id||null);const [messages,setMessages]=useState<Message[]>([]);const [text,setText]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [retry,setRetry]=useState("");
  const [assignmentId,setAssignmentId]=useState("");
  useEffect(()=>{let alive=true;if(!conversationId)return;fetch("/api/qa-lead/conversations/"+conversationId).then(async(r)=>{const d=await r.json();if(alive&&r.ok){setMessages(d.messages||[]);setError("");}else if(alive)setError(d.error||"Could not load this conversation.");}).catch(()=>{if(alive)setError("Could not load this conversation.");});return()=>{alive=false;};},[conversationId]);
- async function send(value:string){if(!value.trim()||busy)return;setBusy(true);setError("");setRetry("");let reply="";let provider:"gemini"|"rules"="gemini";const now=new Date().toISOString();try{
+ async function send(value:string){if(!value.trim()||busy)return;setBusy(true);setError("");setRetry("");let reply="";let provider:"groq"|"rules"="groq";const now=new Date().toISOString();try{
    const response=await fetch("/api/qa-lead/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({conversationId,assignmentId:assignmentId||undefined,message:value.trim()})});
    if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Could not get a response.");}
    if(!response.body)throw new Error("Streaming response is unavailable.");

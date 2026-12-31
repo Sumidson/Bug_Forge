@@ -4,7 +4,7 @@ BugForge is a QA learning and testing simulation platform. The platform is an np
 
 ## Requirements
 
-- Node.js 22 or newer (required by the Gemini JavaScript SDK)
+- Node.js 22 or newer
 - npm
 - A Supabase project for registration, login, email verification and recovery
 
@@ -157,25 +157,25 @@ Practice app versions are currently `1.0.0`. The app reset endpoints only acknow
 
 The protected routes are `/assignments`, `/assignments/[id]`, and `/qa-lead`. Learners can start and submit assignments, link their own bug reports, test cases, and executions, ask a streaming mentor chat questions, and request writing feedback from saved reports or cases. Conversation history, submissions, and feedback use owner-scoped Supabase RLS. Assignment and feedback authority remains server-side; AI feedback scores are writing-quality guidance and do not award points or decide defects.
 
-Apply `supabase/migrations/20261231000400_virtual_qa_lead.sql` after the profile and core QA workspace migrations. It creates assignment templates, learner assignments and submissions, private conversations and messages, structured QA feedback, and per-user AI usage controls. It seeds a small set of fictional assignments and creates a learner's available assignments on their first visit based on their saved QA experience level. Run the SQL once in Supabase SQL Editor; no new Supabase dashboard settings are needed.
+Apply `supabase/migrations/20261231000400_virtual_qa_lead.sql` after the profile and core QA workspace migrations. It creates assignment templates, learner assignments and submissions, private conversations and messages, structured QA feedback, and per-user AI usage controls. It seeds a small set of fictional assignments and creates a learner's available assignments on their first visit based on their saved QA experience level. Run the SQL once in Supabase SQL Editor; no new Supabase dashboard settings are needed. After the provider switch, also run `supabase/migrations/20261231000500_groq_provider.sql` to permit Groq provider attribution while preserving Gemini history.
 
 Configure these server-only variables in `apps/platform/.env.local`:
 
 ```env
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=your-primary-key
-GEMINI_BACKUP_API_KEY_1=optional-backup-key
-GEMINI_MODEL=gemini-4-neon
-GEMINI_TIMEOUT_MS=12000
+LLM_PROVIDER=groq
+GROQ_API_KEY=your-server-only-groq-key
+GROQ_BACKUP_API_KEY_1=optional-backup-key
+GROQ_MODEL=openai/gpt-oss-20b
+GROQ_TIMEOUT_MS=12000
 ```
 
-The Google Gen AI JavaScript SDK is `@google/genai` and the default model is `gemini-4-neon`; both are configurable. See Google’s [JavaScript SDK documentation](https://github.com/googleapis/js-genai) and [current model catalog](https://ai.google.dev/gemini-api/docs/models/gemini). Keys are read only on the server and must not use a `NEXT_PUBLIC_` prefix. Additional keys can be named `GEMINI_BACKUP_API_KEY_2`, `GEMINI_BACKUP_API_KEY_3`, and so on. The provider tries the primary first and can try backups after credential failures or temporary service/network errors. It does not rotate keys for 429 quota/rate-limit responses because keys may share a project quota. Unavailable Gemini requests use clearly labelled deterministic rule-based guidance.
+The Groq JavaScript SDK is `groq-sdk`; the default model is `openai/gpt-oss-20b`, which can be changed with `GROQ_MODEL`. See Groq’s [JavaScript client docs](https://console.groq.com/docs/libraries), [chat completion docs](https://console.groq.com/docs/text-chat), and [supported model catalog](https://console.groq.com/docs/models). Keys are read only on the server and must not use a `NEXT_PUBLIC_` prefix. Additional keys can be named `GROQ_BACKUP_API_KEY_2`, `GROQ_BACKUP_API_KEY_3`, and so on. The provider tries the primary first and can try backups after credential failures or temporary service/network errors. It does not rotate keys for 429 quota/rate-limit responses because keys may share an organization quota. Unavailable Groq requests use clearly labelled deterministic rule-based guidance.
 
 The authenticated API routes are:
 
-- `POST /api/qa-lead/chat` — streams mentor replies, saves per-user conversation history, and returns rule-based guidance when Gemini is unavailable.
+- `POST /api/qa-lead/chat` — streams mentor replies, saves per-user conversation history, and returns rule-based guidance when Groq is unavailable.
 - `GET /api/qa-lead/conversations` and `GET /api/qa-lead/conversations/[id]` — list and load only the signed-in learner's conversations.
 - `POST /api/qa-lead/feedback` — accepts `{ "kind": "bug_report" | "test_case", "id": "..." }` and persists schema-validated writing feedback.
 - `POST /api/qa-lead/assignments` — starts or submits an owned assignment through guarded SQL functions.
 
-Usage is limited to 5 requests per minute and 40 per account per UTC database day. Raw screenshots and personal account data are not sent to Gemini. The mentor and report feedback are not a human review or a defect decision. Key failover cooldown state is process-local, so a multi-instance deployment should move health/cooldown monitoring to shared storage before relying on cross-instance recovery. The Gemini provider's project identity cannot be derived reliably from an API key, so backup keys may share quota; quota responses are not retried.
+Usage is limited to 5 requests per minute and 40 per account per UTC database day. Raw screenshots and personal account data are not sent to Groq. The mentor and report feedback are not a human review or a defect decision. Key failover cooldown state is process-local, so a multi-instance deployment should move health/cooldown monitoring to shared storage before relying on cross-instance recovery. Backup keys may share an organization quota; quota responses are not retried.
