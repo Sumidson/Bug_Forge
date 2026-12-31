@@ -4,7 +4,7 @@ BugForge is a QA learning and testing simulation platform. The platform is an np
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 or newer (required by the Gemini JavaScript SDK)
 - npm
 - A Supabase project for registration, login, email verification and recovery
 
@@ -139,3 +139,43 @@ Start the platform with `npm run dev:platform` and open <http://localhost:3000/d
 Copy `apps/platform/.env.example` to `apps/platform/.env.local` and configure the Supabase URL and publishable key. Practice app URLs can be overridden with `NEXT_PUBLIC_SHOPFLOW_URL`, `NEXT_PUBLIC_TRIPDESK_URL`, and `NEXT_PUBLIC_FINDESK_URL`.
 
 Apply `supabase/migrations/20261231000200_profiles_workspace_fields.sql` in the Supabase SQL editor after the existing profiles migration. It adds profile fields and backfills profiles for existing auth users. RLS remains scoped to each user's own profile. This workspace change does not add QA module tables.
+
+### Core QA workspace routes
+
+- `/playground` — launch ShopFlow, TripDesk, and FinDesk; copy their dummy sign-in details; review expected checks and their available JSON routes; start a bug report or test case.
+- `/bug-reports` — search, filter, sort, create drafts, edit drafts, submit, and view private evidence and status history.
+- `/bug-reports/new` and `/bug-reports/[id]` — create and view a report. Only a report owner can view it; submitted reports are read-only to learners.
+- `/test-cases` — search and filter cases by application and module.
+- `/test-cases/new` and `/test-cases/[id]` — create/edit test cases, add ordered steps, record executions, attach private evidence, and view execution history.
+- `/dashboard` — learner-owned report and test execution counts plus recent activity. Assignment and score values remain unavailable.
+
+Apply `supabase/migrations/20261231000300_qa_workspace.sql` after the two profile migrations. It creates the learner QA tables and policies, status submission function, indexes, and a private `qa-evidence` bucket with storage policies. No additional environment variables are required. Uploads accept PNG, JPEG, WebP, and PDF files up to 5 MB each.
+
+Practice app versions are currently `1.0.0`. The app reset endpoints only acknowledge requests; their data is local to each app’s browser origin, so open the app’s own account page and use its reset control to clear it. No formal OpenAPI specs are published; the playground lists each app’s existing JSON routes. Demo credentials shown there are fictional `.test` sandbox accounts and must not be replaced with real credentials.
+
+### Virtual QA Lead and assignment management
+
+The protected routes are `/assignments`, `/assignments/[id]`, and `/qa-lead`. Learners can start and submit assignments, link their own bug reports, test cases, and executions, ask a streaming mentor chat questions, and request writing feedback from saved reports or cases. Conversation history, submissions, and feedback use owner-scoped Supabase RLS. Assignment and feedback authority remains server-side; AI feedback scores are writing-quality guidance and do not award points or decide defects.
+
+Apply `supabase/migrations/20261231000400_virtual_qa_lead.sql` after the profile and core QA workspace migrations. It creates assignment templates, learner assignments and submissions, private conversations and messages, structured QA feedback, and per-user AI usage controls. It seeds a small set of fictional assignments and creates a learner's available assignments on their first visit based on their saved QA experience level. Run the SQL once in Supabase SQL Editor; no new Supabase dashboard settings are needed.
+
+Configure these server-only variables in `apps/platform/.env.local`:
+
+```env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your-primary-key
+GEMINI_BACKUP_API_KEY_1=optional-backup-key
+GEMINI_MODEL=gemini-4-neon
+GEMINI_TIMEOUT_MS=12000
+```
+
+The Google Gen AI JavaScript SDK is `@google/genai` and the default model is `gemini-4-neon`; both are configurable. See Google’s [JavaScript SDK documentation](https://github.com/googleapis/js-genai) and [current model catalog](https://ai.google.dev/gemini-api/docs/models/gemini). Keys are read only on the server and must not use a `NEXT_PUBLIC_` prefix. Additional keys can be named `GEMINI_BACKUP_API_KEY_2`, `GEMINI_BACKUP_API_KEY_3`, and so on. The provider tries the primary first and can try backups after credential failures or temporary service/network errors. It does not rotate keys for 429 quota/rate-limit responses because keys may share a project quota. Unavailable Gemini requests use clearly labelled deterministic rule-based guidance.
+
+The authenticated API routes are:
+
+- `POST /api/qa-lead/chat` — streams mentor replies, saves per-user conversation history, and returns rule-based guidance when Gemini is unavailable.
+- `GET /api/qa-lead/conversations` and `GET /api/qa-lead/conversations/[id]` — list and load only the signed-in learner's conversations.
+- `POST /api/qa-lead/feedback` — accepts `{ "kind": "bug_report" | "test_case", "id": "..." }` and persists schema-validated writing feedback.
+- `POST /api/qa-lead/assignments` — starts or submits an owned assignment through guarded SQL functions.
+
+Usage is limited to 5 requests per minute and 40 per account per UTC database day. Raw screenshots and personal account data are not sent to Gemini. The mentor and report feedback are not a human review or a defect decision. Key failover cooldown state is process-local, so a multi-instance deployment should move health/cooldown monitoring to shared storage before relying on cross-instance recovery. The Gemini provider's project identity cannot be derived reliably from an API key, so backup keys may share quota; quota responses are not retried.

@@ -1,3 +1,16 @@
-import { WorkspacePlaceholder } from "../workspace-placeholder";
-export const metadata = { title: "Assignments" };
-export default function Page() { return <WorkspacePlaceholder title="Assignments" eyebrow="LEARNING PATH" description="View and work through guided QA assignments." />; }
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Clock3, Sparkles } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { practiceApps } from "@/lib/workspace/practice-apps";
+
+export const metadata:Metadata={title:"Assignments"};
+const statusNames:Record<string,string>={assigned:"Assigned",in_progress:"In progress",submitted:"Submitted",under_review:"Under review",revision_required:"Revision required",completed:"Completed"};
+export default async function AssignmentsPage(){
+ const supabase=await createClient();if(!supabase)return null;
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return null;
+ const {error:seedError}=await supabase.rpc("ensure_qa_assignments");
+ const {data:assignments,error}=await supabase.from("assignments").select("id,title,description,app_code,difficulty,category,estimated_minutes,status,created_at,target_at,objectives,deliverables").eq("user_id",user.id).order("created_at").limit(100);
+ const active=(assignments??[]).filter((item)=>item.status!=="completed");const completed=(assignments??[]).filter((item)=>item.status==="completed");
+ return <div className="workspace-page"><div className="workspace-page-heading"><div><p className="workspace-eyebrow">YOUR LEARNING PATH</p><h1>Assignments</h1><p className="workspace-subtitle">Practice scoped QA work across BugForge’s fictional applications.</p></div><Link className="button button-outline" href="/qa-lead"><Sparkles size={16}/>Ask your QA Lead</Link></div><div className="qa-disclosure"><Sparkles size={16}/>Assignments are learning exercises. The Virtual QA Lead is an AI-assisted simulator, not a human manager.</div>{error||seedError?<div className="workspace-inline-notice"><p>Assignment data is unavailable. Apply <code>20261231000400_virtual_qa_lead.sql</code> in Supabase, then reload.</p></div>:<><div className="qa-assignment-summary"><div><strong>{active.length}</strong><span>Open assignments</span></div><div><strong>{completed.length}</strong><span>Completed</span></div><div><strong>{assignments?.length??0}</strong><span>Assigned to you</span></div></div><section className="qa-assignment-grid" aria-label="Current assignments">{active.map((item)=><article className="qa-assignment-card" key={item.id}><div className="qa-assignment-card-top"><span className={"qa-status qa-status-"+item.status}>{statusNames[item.status]||item.status}</span><span className={"qa-difficulty qa-difficulty-"+item.difficulty}>{item.difficulty}</span></div><p className="workspace-eyebrow">{practiceApps.find((app)=>app.code===item.app_code)?.name} · {item.category.replaceAll("_"," ")}</p><h2><Link href={"/assignments/"+item.id}>{item.title}</Link></h2><p>{item.description}</p><div className="qa-assignment-card-meta"><span><Clock3 size={14}/>{item.estimated_minutes} min</span><span>{item.deliverables.length} deliverables</span></div><Link className="qa-inline-link" href={"/assignments/"+item.id}>Open assignment <ArrowRight size={15}/></Link></article>)}</section>{completed.length>0&&<section className="qa-completed-section"><h2>Completed assignments</h2>{completed.map((item)=><Link key={item.id} href={"/assignments/"+item.id}><span className="qa-status qa-status-completed">Completed</span><strong>{item.title}</strong><ArrowRight size={14}/></Link>)}</section>}</>}</div>;
+}
