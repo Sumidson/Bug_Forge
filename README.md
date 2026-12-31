@@ -38,10 +38,15 @@ Open <http://localhost:3000>.
 
 ```bash
 npm run dev        # Start the platform in development mode
+npm run dev:shopflow # Start ShopFlow on port 3001
 npm run build      # Create a production build
+npm run build:shopflow # Create a ShopFlow production build
 npm run start      # Serve the production build
+npm run start:shopflow # Serve ShopFlow on port 3001
 npm run lint       # Run ESLint
 npm run typecheck  # Check TypeScript types
+npm run lint:shopflow
+npm run typecheck:shopflow
 ```
 
 To run a command directly in the platform workspace, use `npm run <command> --workspace @bugforge/platform`.
@@ -73,7 +78,7 @@ These live checks require project credentials, email delivery and the migration 
 ## Monorepo layout
 
 - `apps/platform` — public site, authentication and future QA workspace
-- `apps/shopflow` — future e-commerce practice application
+- `apps/shopflow` — ShopFlow e-commerce practice application (v1.0.0)
 - `apps/tripdesk` — future travel practice application
 - `apps/findesk` — future finance practice application
 - `packages/shared` — shared contracts and utilities

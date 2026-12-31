@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Private sandbox answer key and local developer notes
+/.private/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
