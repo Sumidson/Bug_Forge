@@ -1,11 +1,27 @@
 # BugForge
 
-BugForge is a QA learning and testing simulation platform. Phase 1 contains the public website and the initial monorepo structure. Authentication and practice applications are planned for later phases.
+BugForge is a QA learning and testing simulation platform. The platform is an npm-workspaces monorepo. Email and password authentication is provided by Supabase; no OAuth provider is configured.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
+- A Supabase project for registration, login, email verification and recovery
+
+## Configure Supabase locally
+
+1. Copy the root `.env.example` to `apps/platform/.env.local`.
+2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the values from your Supabase project’s Connect/API settings. Do not use a service-role or secret key in the browser app.
+3. In Supabase **Authentication → URL Configuration**, set the local Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect allowlist. If you run the app on port 3100, also allow `http://localhost:3100/auth/callback`. Add the matching production callback URL when a production domain is available.
+4. In **Authentication → Providers → Email**, enable email and password sign-in and email confirmation.
+5. Run the SQL migration described below.
+6. Restart the development server after changing environment variables.
+
+The app reads values from `apps/platform/.env.local`. That local file is ignored by Git. `.env.example` contains placeholders only.
+
+## Apply the profile migration
+
+Run `supabase/migrations/20261231000100_profiles.sql` once in the Supabase SQL Editor, or apply it through your configured Supabase CLI workflow. It creates the profile table, own-row select/update policies, updated timestamp trigger, and profile-on-signup trigger. The migration has not been applied to your project by this code change.
 
 ## Run locally
 
@@ -28,14 +44,37 @@ npm run lint       # Run ESLint
 npm run typecheck  # Check TypeScript types
 ```
 
-To run an app command directly, use `npm run <command> --workspace @bugforge/platform`.
+To run a command directly in the platform workspace, use `npm run <command> --workspace @bugforge/platform`.
+
+## Authentication flows
+
+- Registration validates name, email, password and confirmation, then redirects to login with a generic confirmation-inbox notice when Supabase requires email confirmation. The confirmation callback creates the cookie-based session.
+- Login uses email and password. Invalid credentials are reported generically; unverified accounts can request another confirmation link.
+- Password recovery sends a non-enumerating reset response and returns through `/auth/callback` before allowing a password update.
+- `/account` is a minimal authenticated confirmation screen with logout. `/workspace` is reserved for a future protected workspace.
+- Auth sessions use `@supabase/ssr` cookies and are refreshed by Next.js 16 `src/proxy.ts`.
+
+The callback supports Supabase PKCE `code` links and token-hash email links. Keep the Site URL and redirect allowlist aligned with the deployed origin.
+
+## Manual authentication verification
+
+After setting the environment variables, enabling Email confirmation, adding the redirect URL, and applying the migration, verify these flows against your Supabase project:
+
+1. Submit an invalid email and a mismatched password pair; both should be rejected before a request is sent.
+2. Register a new address; the UI should show the generic inbox message, and the confirmation link should open `/account` with a session.
+3. Submit the same address again; the UI must keep the same generic registration response.
+4. Try an incorrect password, then sign in with the confirmed account. An unverified account should offer a resend action.
+5. Request a password reset, follow the email link, set a new password, and sign in with it.
+6. Sign out and revisit `/account`; it should redirect to login. Refresh a signed-in `/account` page to check the cookie session persists.
+7. Create two users and read/update `public.profiles` as each user; each should see and update only their own profile.
+
+These live checks require project credentials, email delivery and the migration to be configured. They have not been run against your Supabase project from this workspace.
 
 ## Monorepo layout
 
-- `apps/platform` — public website, future QA workspace, and planned account flows
-- `apps/shopflow` — placeholder for the future e-commerce practice application
-- `apps/tripdesk` — placeholder for the future travel practice application
-- `apps/findesk` — placeholder for the future finance practice application
-- `packages/shared` — shared types and utilities as they become established
-
-The login and registration forms validate input in the browser but do not create accounts or send/store passwords. Supabase integration is not configured yet.
+- `apps/platform` — public site, authentication and future QA workspace
+- `apps/shopflow` — future e-commerce practice application
+- `apps/tripdesk` — future travel practice application
+- `apps/findesk` — future finance practice application
+- `packages/shared` — shared contracts and utilities
+- `supabase/migrations` — version-controlled database schema changes

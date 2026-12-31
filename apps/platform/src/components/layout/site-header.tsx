@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { Brand } from "./brand";
 
 const links = [{ href: "/", label: "Home" }, { href: "/about", label: "About us" }, { href: "/features", label: "Features" }];
 
-export function SiteHeader() {
+export function SiteHeader({ user }: { user: { name: string; email: string } | null }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -36,10 +37,12 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="nav-actions">
-          <Link href="/login" className="login-link">Log in</Link>
-          <Link href="/register" className="button button-small">
-            Get started <ArrowUpRight size={16} />
-          </Link>
+          {user ? <AccountMenu user={user} /> : <>
+            <Link href="/login" className="login-link">Log in</Link>
+            <Link href="/register" className="button button-small">
+              Get started <ArrowUpRight size={16} />
+            </Link>
+          </>}
           <button
             className="menu-toggle"
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
@@ -72,10 +75,15 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/login" onClick={() => setOpen(false)}>Log in</Link>
-            <Link className="mobile-cta" href="/register" onClick={() => setOpen(false)}>
-              Get started <ArrowUpRight size={16} />
-            </Link>
+            {user ? <>
+              <Link href="/account" onClick={() => setOpen(false)}>Dashboard</Link>
+              <Link href="/settings" onClick={() => setOpen(false)}>Settings</Link>
+            </> : <>
+              <Link href="/login" onClick={() => setOpen(false)}>Log in</Link>
+              <Link className="mobile-cta" href="/register" onClick={() => setOpen(false)}>
+                Get started <ArrowUpRight size={16} />
+              </Link>
+            </>}
           </motion.nav>
         )}
       </AnimatePresence>
