@@ -39,14 +39,18 @@ Open <http://localhost:3000>.
 ```bash
 npm run dev        # Start the platform in development mode
 npm run dev:shopflow # Start ShopFlow on port 3001
+npm run dev:tripdesk # Start TripDesk on port 3002
 npm run build      # Create a production build
 npm run build:shopflow # Create a ShopFlow production build
+npm run build:tripdesk # Create a TripDesk production build
 npm run start      # Serve the production build
 npm run start:shopflow # Serve ShopFlow on port 3001
 npm run lint       # Run ESLint
 npm run typecheck  # Check TypeScript types
 npm run lint:shopflow
 npm run typecheck:shopflow
+npm run lint:tripdesk
+npm run typecheck:tripdesk
 ```
 
 To run a command directly in the platform workspace, use `npm run <command> --workspace @bugforge/platform`.
@@ -79,7 +83,7 @@ These live checks require project credentials, email delivery and the migration 
 
 - `apps/platform` — public site, authentication and future QA workspace
 - `apps/shopflow` — ShopFlow e-commerce practice application (v1.0.0)
-- `apps/tripdesk` — future travel practice application
+- `apps/tripdesk` — TripDesk travel booking practice application
 - `apps/findesk` — future finance practice application
 - `packages/shared` — shared contracts and utilities
 - `supabase/migrations` — version-controlled database schema changes
@@ -97,3 +101,16 @@ npm run dev:shopflow
 ```
 
 After cloning the main repo without submodules, run `git submodule update --init --recursive`. ShopFlow development and pointer-update commands are documented in [`apps/shopflow/README.md`](apps/shopflow/README.md).
+
+## TripDesk submodule
+
+Clone BugForge with TripDesk included:
+
+```bash
+git clone --recurse-submodules https://github.com/Sumidson/Bug_Forge.git
+cd Bug_Forge
+npm install
+npm run dev:tripdesk
+```
+
+If the repository was cloned without submodules, run `git submodule update --init --recursive`. Develop TripDesk inside `apps/tripdesk`, commit and push its changes from that directory, then commit and push the changed submodule pointer from the BugForge root. See [`apps/tripdesk/README.md`](apps/tripdesk/README.md) for application routes and simulator limitations.

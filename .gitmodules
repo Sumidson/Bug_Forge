@@ -1,3 +1,7 @@
 [submodule "apps/shopflow"]
 	path = apps/shopflow
 	url = https://github.com/Sumidson/Shop-Flow-.git
+[submodule "apps/tripdesk"]
+	path = apps/tripdesk
+	url = https://github.com/Sumidson/Trip-Desk.git
+	branch = main
