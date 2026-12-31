@@ -2,7 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig, getSafeRedirectPath } from "@/lib/supabase/config";
 
-const protectedPaths = ["/account", "/settings", "/workspace"];
+const protectedPaths = [
+  "/account", "/dashboard", "/playground", "/assignments", "/bug-reports",
+  "/test-cases", "/qa-lead", "/leaderboard", "/portfolio", "/profile", "/settings",
+];
 const authEntryPaths = ["/login", "/register", "/forgot-password"];
 
 function isAtOrBelow(pathname: string, basePath: string) {
@@ -44,10 +47,10 @@ export async function proxy(request: NextRequest) {
       getSafeRedirectPath(request.nextUrl.searchParams.get("next")),
       request.nextUrl.origin,
     );
-    const accountUrl = request.nextUrl.clone();
-    accountUrl.pathname = destination.pathname;
-    accountUrl.search = destination.search;
-    return copyAuthResponse(response, NextResponse.redirect(accountUrl));
+    const destinationUrl = request.nextUrl.clone();
+    destinationUrl.pathname = destination.pathname;
+    destinationUrl.search = destination.search;
+    return copyAuthResponse(response, NextResponse.redirect(destinationUrl));
   }
 
   return response;

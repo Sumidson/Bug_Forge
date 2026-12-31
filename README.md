@@ -131,3 +131,11 @@ npm run dev:findesk
 ```
 
 Open <http://localhost:3003>. If you already cloned BugForge without submodules, run `git submodule update --init --recursive`. Develop FinDesk in `apps/findesk`, publish its commit from that submodule, then commit and push the updated pointer from the BugForge root. See [`apps/findesk/README.md`](apps/findesk/README.md) for the standalone command and simulator limits.
+
+## Platform QA workspace
+
+Start the platform with `npm run dev:platform` and open <http://localhost:3000/dashboard>. Sign in with a confirmed BugForge account. The protected workspace includes the dashboard, profile, settings, practice app launcher, and clearly marked future sections. QA metrics and activity remain unavailable until later QA modules are built.
+
+Copy `apps/platform/.env.example` to `apps/platform/.env.local` and configure the Supabase URL and publishable key. Practice app URLs can be overridden with `NEXT_PUBLIC_SHOPFLOW_URL`, `NEXT_PUBLIC_TRIPDESK_URL`, and `NEXT_PUBLIC_FINDESK_URL`.
+
+Apply `supabase/migrations/20261231000200_profiles_workspace_fields.sql` in the Supabase SQL editor after the existing profiles migration. It adds profile fields and backfills profiles for existing auth users. RLS remains scoped to each user's own profile. This workspace change does not add QA module tables.

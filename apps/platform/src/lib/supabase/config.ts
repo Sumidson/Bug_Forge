@@ -12,7 +12,7 @@ export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   return { url, publishableKey };
 }
 
-export function getSafeRedirectPath(value: string | null | undefined, fallback = "/account") {
+export function getSafeRedirectPath(value: string | null | undefined, fallback = "/dashboard") {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return fallback;
   }

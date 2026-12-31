@@ -90,7 +90,7 @@ export function AuthForm({
           password: enteredPassword,
           options: {
             data: { full_name: String(data.get("name") ?? "").trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
           },
         });
 
@@ -153,7 +153,7 @@ export function AuthForm({
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/account` },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
       });
       setMessage(error
         ? "We couldn’t resend the link right now. Please try again shortly."

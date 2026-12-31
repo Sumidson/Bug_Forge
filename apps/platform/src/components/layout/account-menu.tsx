@@ -47,7 +47,7 @@ export function AccountMenu({ user }: { user: { name: string; email: string } })
             {user.email && <span>{user.email}</span>}
           </div>
           <div className="account-menu-divider" />
-          <Link href="/account" className="account-menu-link" onClick={() => setOpen(false)}>
+          <Link href="/dashboard" className="account-menu-link" onClick={() => setOpen(false)}>
             <LayoutDashboard size={16} /> Dashboard
           </Link>
           <Link href="/settings" className="account-menu-link" onClick={() => setOpen(false)}>

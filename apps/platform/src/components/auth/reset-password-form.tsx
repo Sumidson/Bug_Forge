@@ -44,7 +44,7 @@ export function ResetPasswordForm() {
         setMessage("That reset link may have expired. Request a new password reset link and try again.");
         return;
       }
-      router.replace("/account?password=updated");
+      router.replace("/dashboard?password=updated");
       router.refresh();
     } catch {
       setError(true);
