@@ -19,7 +19,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     severity: body.severity, priority: body.priority, preconditions: String(body.preconditions ?? "").trim(), steps_to_reproduce: body.stepsToReproduce.trim(),
     expected_result: body.expectedResult.trim(), actual_result: body.actualResult.trim(), browser_device: String(body.browserDevice ?? "").trim(), environment: body.environment,
     reproducibility: body.reproducibility, additional_notes: String(body.additionalNotes ?? "").trim(),
-  }).eq("id", id).eq("user_id", user.id).eq("status", "draft").select("id").maybeSingle();
+  }).eq("id", id).eq("user_id", user.id).in("status", ["draft", "revision_required"]).select("id").maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update this draft. Only your own drafts can be edited." }, { status: 403 });
   if (!data) return NextResponse.json({ error: "Draft report not found. Submitted reports can’t be edited." }, { status: 404 });
   return NextResponse.json({ ok: true });

@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { AdminActionForm } from "@/components/workspace/admin-action-form";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Scoring and leaderboard · Admin" };
+type Rule = { severity: string; points: number };
+type Learner = { user_id: string; email: string; full_name: string; total_points: number; verified_bugs: number; excluded: boolean; moderation_reason: string | null };
+
+export default async function AdminScoringPage() {
+  const supabase = await createClient();
+  const [rulesResult, leaderboardResult] = supabase ? await Promise.all([supabase.rpc("qa_admin_scoring_rules"), supabase.rpc("qa_admin_leaderboard", { p_limit: 200 })]) : [{ data: [], error: true }, { data: [], error: true }];
+  const rules = (rulesResult.data ?? []) as Rule[]; const learners = (leaderboardResult.data ?? []) as Learner[];
+  return <><section className="workspace-panel"><div className="workspace-panel-heading"><div><p className="workspace-eyebrow">SCORING RULES</p><h2>Future verified defect awards</h2></div></div><p className="workspace-data-note">Changing a severity value affects future awards and catalogue points. Existing points ledger entries are immutable.</p><div className="admin-rule-grid">{rules.map((rule) => <article className="admin-rule-card" key={rule.severity}><h3>{rule.severity}</h3><p>Current: {rule.points} points</p><AdminActionForm compact action="set-scoring-rule" submitLabel="Save points" fields={[{ name: "severity", label: "Severity", type: "hidden", defaultValue: rule.severity }, { name: "points", label: "New points (1–100)", type: "number", defaultValue: rule.points, required: true }]} /></article>)}</div></section><section className="workspace-panel"><div className="workspace-panel-heading"><div><p className="workspace-eyebrow">LEADERBOARD MODERATION</p><h2>Ledger-backed learner standings</h2></div></div>{learners.length ? <div className="admin-record-list">{learners.map((learner) => <article className="admin-record" key={learner.user_id}><div className="admin-record-main"><h3>{learner.full_name}</h3><p>{learner.email} · {learner.total_points} ledger points · {learner.verified_bugs} verified findings {learner.excluded ? "· hidden from public rankings" : ""}</p>{learner.moderation_reason && <p className="workspace-data-note">Moderation reason: {learner.moderation_reason}</p>}</div><AdminActionForm compact action="moderate-leaderboard" submitLabel={learner.excluded ? "Restore to leaderboard" : "Hide from leaderboard"} fields={[{ name: "userId", label: "Learner ID", type: "hidden", defaultValue: learner.user_id }, { name: "excluded", label: "Visibility", type: "hidden", defaultValue: String(!learner.excluded) }, { name: "reason", label: "Reason", placeholder: "Moderation rationale", required: true }]} /></article>)}</div> : <p className="workspace-data-note">No verified ledger awards exist yet.</p>}</section></>;
+}

@@ -7,7 +7,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to submit this report." }, { status: 401 });
   const { id } = await params;
-  const { error } = await supabase.rpc("submit_bug_report", { p_bug_report_id: id });
-  if (error) return NextResponse.json({ error: "Could not submit this draft. It may have already been submitted." }, { status: 409 });
-  return NextResponse.json({ ok: true });
+  const { data, error } = await supabase.rpc("submit_bug_report", { p_bug_report_id: id });
+  if (error) return NextResponse.json({ error: "Could not submit this report. It may have already been reviewed or submitted." }, { status: 409 });
+  return NextResponse.json({ ok: true, ...(data as Record<string, unknown>) });
 }

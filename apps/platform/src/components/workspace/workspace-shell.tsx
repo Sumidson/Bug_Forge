@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Activity, BookOpenCheck, BriefcaseBusiness, Bug, ChevronLeft, CircleHelp, ClipboardList, LayoutDashboard, Menu, Settings2, ShieldCheck, UserRound, X } from "lucide-react";
+import { Activity, BookOpenCheck, BriefcaseBusiness, Bug, ChevronLeft, CircleHelp, ClipboardList, LayoutDashboard, Menu, RotateCcw, Settings2, ShieldCheck, UserRound, X, Shield } from "lucide-react";
 import { AccountMenu } from "@/components/layout/account-menu";
 
 const navigation = [
@@ -12,15 +12,18 @@ const navigation = [
   { label: "Assignments", href: "/assignments", icon: ClipboardList },
   { label: "Bug reports", href: "/bug-reports", icon: Bug },
   { label: "Test cases", href: "/test-cases", icon: BookOpenCheck },
+  { label: "Retesting & regression", href: "/retesting", icon: RotateCcw },
   { label: "Virtual QA Lead", href: "/qa-lead", icon: CircleHelp },
   { label: "Leaderboard", href: "/leaderboard", icon: ShieldCheck },
   { label: "QA Portfolio", href: "/portfolio", icon: BriefcaseBusiness },
 ];
 
-export function WorkspaceShell({ user, children }: { user: { name: string; email: string }; children: ReactNode }) {
+export function WorkspaceShell({ user, isAdmin = false, children }: { user: { name: string; email: string }; isAdmin?: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const currentTitle = navigation.find((item) => item.href === pathname)?.label
-    ?? (pathname === "/profile" ? "Profile" : pathname === "/settings" ? "Settings" : "Workspace");
+    ?? (pathname.startsWith("/admin") ? "Administration" : undefined)
+    ?? (pathname === "/profile" ? "Profile" : pathname === "/settings" ? "Settings" : pathname.startsWith("/releases/") ? "Application release" : "Workspace");
+  const visibleNavigation = isAdmin ? [...navigation, { label: "Admin panel", href: "/admin", icon: Shield }] : navigation;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {
@@ -33,10 +36,10 @@ export function WorkspaceShell({ user, children }: { user: { name: string; email
     <a className="skip-link" href="#workspace-main">Skip to content</a>
     {mobileOpen && <button aria-label="Close navigation" className="workspace-backdrop" onClick={() => setMobileOpen(false)} />}
     <aside className={`workspace-sidebar ${mobileOpen ? "workspace-sidebar-open" : ""}`} aria-label="Workspace navigation">
-      <Link className="workspace-brand" href="/dashboard"><span className="workspace-brand-mark">B</span><span>BugForge<span className="brand-period">.</span></span></Link>
+      <Link className="workspace-brand" href="/"><span className="workspace-brand-mark">B</span><span>BugForge<span className="brand-period">.</span></span></Link>
       <div className="workspace-nav-label">WORKSPACE</div>
       <nav className="workspace-nav">
-        {navigation.map(({ label, href, icon: Icon }) => {
+        {visibleNavigation.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
           return <Link key={href} href={href} onClick={() => setMobileOpen(false)} className={`workspace-nav-link ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}>
             <Icon size={17} aria-hidden="true" /><span>{label}</span>

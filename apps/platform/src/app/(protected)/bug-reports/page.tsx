@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { practiceApps } from "@/lib/workspace/practice-apps";
 
 export const metadata: Metadata = { title: "Bug reports" };
-const states = ["draft", "submitted", "under_review", "accepted", "rejected", "ready_for_retest", "closed", "reopened"];
-const stateLabel: Record<string, string> = { under_review: "Under review", ready_for_retest: "Ready for retest" };
+const states = ["draft", "submitted", "under_review", "accepted", "duplicate", "revision_required", "rejected", "ready_for_retest", "closed", "reopened"];
+const stateLabel: Record<string, string> = { under_review: "Under review", ready_for_retest: "Ready for retest", revision_required: "Revision required" };
 
 export default async function BugReportsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; app?: string; order?: string }> }) {
   const filters = await searchParams;
