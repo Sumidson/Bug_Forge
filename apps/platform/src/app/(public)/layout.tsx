@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { PublicQaAssistant } from "@/components/layout/public-qa-assistant";
 import { getCurrentUser } from "@/lib/supabase/current-user";
 
 export default async function PublicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -14,6 +15,7 @@ export default async function PublicLayout({ children }: Readonly<{ children: Re
       <SiteHeader user={user ? { name: displayName || user.email || "Account", email: user.email ?? "" } : null} />
       <main id="main-content">{children}</main>
       <SiteFooter />
+      <PublicQaAssistant />
     </>
   );
 }

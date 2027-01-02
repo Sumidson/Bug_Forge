@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getSafeRedirectPath } from "@/lib/supabase/config";
@@ -23,6 +23,7 @@ export function AuthForm({
 }) {
   const router = useRouter();
   const isRegister = mode === "register";
+  const submissionInFlight = useRef(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -43,7 +44,6 @@ export function AuthForm({
     const params = new URLSearchParams({ registration: "pending" });
     if (nextPath) params.set("next", getSafeRedirectPath(nextPath));
     router.replace(`/login?${params.toString()}`);
-    router.refresh();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -69,12 +69,17 @@ export function AuthForm({
       nextErrors.confirm = "Passwords do not match.";
     }
 
+    // State updates render asynchronously; lock synchronously to prevent two
+    // rapid submits from starting duplicate Supabase/API requests.
+    if (submissionInFlight.current) return;
+
     setErrors(nextErrors);
     setMessage("");
     setNeedsVerification(false);
     setEmail(cleanEmail);
     if (Object.keys(nextErrors).length > 0) return;
 
+    submissionInFlight.current = true;
     setLoading(true);
     try {
       if (isRegister) {
@@ -121,11 +126,11 @@ export function AuthForm({
       }
 
       router.replace(getSafeRedirectPath(nextPath));
-      router.refresh();
     } catch {
       setMessage("We couldn’t reach the authentication service. Please try again in a moment.");
       setMessageType("error");
     } finally {
+      submissionInFlight.current = false;
       setLoading(false);
     }
   }

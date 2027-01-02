@@ -8,7 +8,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { Brand } from "./brand";
 
-const links = [{ href: "/", label: "Home" }, { href: "/about", label: "About us" }, { href: "/features", label: "Features" }];
+const links = [{ href: "/playground", label: "Try it" }, { href: "/#workflow", label: "Workflow" }, { href: "/leaderboard", label: "Leaderboard" }];
 
 export function SiteHeader({ user }: { user: { name: string; email: string } | null }) {
   const path = usePathname();
@@ -39,9 +39,6 @@ export function SiteHeader({ user }: { user: { name: string; email: string } | n
         <div className="nav-actions">
           {user ? <AccountMenu user={user} /> : <>
             <Link href="/login" className="login-link">Log in</Link>
-            <Link href="/register" className="button button-small">
-              Get started <ArrowUpRight size={16} />
-            </Link>
           </>}
           <button
             className="menu-toggle"

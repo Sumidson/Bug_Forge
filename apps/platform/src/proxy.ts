@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
 const protectedPaths = [
-  "/account", "/dashboard", "/playground", "/assignments", "/bug-reports",
+  "/account", "/dashboard", "/playground", "/launch", "/assignments", "/bug-reports",
   "/test-cases", "/qa-lead", "/leaderboard", "/portfolio", "/profile", "/settings",
 ];
 function isAtOrBelow(pathname: string, basePath: string) {

@@ -1,13 +1,13 @@
 # BugForge design system proposal
 
-**Status:** Initial visual implementation is applied to the platform shell and shared public, auth, and workspace styles. TypeScript and production build pass; browser visual review is pending.  
+**Status:** The near-black and soft mint direction is applied through shared platform styles across public, auth, workspace, admin, and portfolio routes. TypeScript and production build pass; browser visual review is pending.
 **Scope:** BugForge platform (`apps/platform`). ShopFlow, TripDesk, and FinDesk remain independent practice products with their own visual systems so the exercises stay believable and their intentional defects remain intact.
 
 ## Design direction
 
 BugForge should feel like a focused QA workbench: quiet, precise, fast to scan, and friendly enough for a learner who is new to testing. Borrow useful interaction qualities from Linear, Vercel, Jira, and Raycast—clear hierarchy, compact navigation, useful keyboard behavior, legible data tables, and direct actions—without copying their screens, wording, or brand assets.
 
-The signed-in workspace uses a monochromatic dark identity with Inter typography and compact, Vercel-inspired containers. The public landing page uses the separately documented `Final.dc.html` reference treatment; workspace pages prioritize the task, status, evidence, and next action. Remove decoration when it competes with those four things.
+The BugForge platform uses a near-black and soft mint identity with Inter typography and compact containers. Public pages, auth, workspace, admin, and portfolio use shared colors and control treatments; workspace pages prioritize the task, status, evidence, and next action. Remove decoration when it competes with those four things.
 
 ## Audit findings
 
@@ -28,27 +28,38 @@ The signed-in workspace uses a monochromatic dark identity with Inter typography
 
 | Token | Value | Use |
 |---|---|---|
-| `canvas` | `#000000` | Main page background |
-| `surface` | `#0A0A0A` | Cards, grouped metric boxes, tables, and primary panels |
-| `border` | `#262626` | One-pixel container borders and thin dividers |
-| `surface-hover` | `#171717` | Hover and selected neutral surface |
-| `text-primary` | `#EDEDED` | Headings and primary content |
-| `text-secondary` | `#A1A1A1` | Supporting content and metadata |
+| `canvas` | `#050807` | Main page background |
+| `surface` | `#0A100D` | Cards, grouped metric boxes, tables, and primary panels |
+| `border` | `#FFFFFF17` | One-pixel container borders and thin dividers |
+| `surface-hover` | `#171C19` | Hover and selected neutral surface |
+| `text-primary` | `#EEF5F1` | Headings and primary content |
+| `text-secondary` | `#9AABA2` | Supporting content and metadata |
+| `accent` | `#A3E5B5` | Primary actions and selected product emphasis |
 
-Keep the signed-in workspace monochromatic by default. Use borders and horizontal dividers to organize content; reserve semantic colors for meaningful status, severity, priority, success, and failure indicators. The public landing page may use the reference-specific mint accent for its primary CTA and one headline emphasis.
+Keep surfaces neutral and use mint for primary actions, selected emphasis, and meaningful progress. Use borders and horizontal dividers to organize content; reserve severity and failure colors for those semantic states.
 
 ### Public landing reference adaptation
 
-The user-provided `Final.dc.html` is a visual reference for the BugForge public home page. Keep Inter from `next/font`; do not adopt its Geist or Geist Mono fonts. Adapt its dark green-black page tone (`#0B0E0D`), dark panel (`#121715`), border (`#26302C`), primary text (`#EDF2EF`), muted text (`#A3B0AA`), mint action/highlight (`#7FE0A8`), and coral-to-mint workflow marker (`#FF7A6B` to `#7FE0A8`). Keep the signed-in workspace palette above.
+All BugForge platform pages now follow the user-provided `bugforge (1).html` color direction: near-black canvas (`#050807`), dark green-tinted surfaces (`#0A100D`), soft mint accent (`#A3E5B5`), pale text (`#EEF5F1`), and muted text (`#9AABA2`). Inter remains the platform font; do not adopt the reference's Geist font.
 
 Use the split headline treatment, compact product cards, lifecycle line, and single primary CTA as landing-page composition cues. Do not import the reference's scripts, sample checkout exercise, or defect-answer copy; preserve the existing application routes and keep private defect data server-side.
+
+### Public landing composition and motion
+
+The user-provided `bugforge (1).html` is the platform visual reference. Apply its near-black canvas, soft mint accents, compact surfaces, restrained network/radar animation, and consistent buttons across BugForge routes while preserving each page's real content and controls. Keep Inter. Build original React/CSS behavior rather than importing the HTML or executing its script. Do not copy sample leaderboard identities or publish defect-answer examples; use the real leaderboard route and generic QA preview content. Under reduced-motion preferences, stop continuous motion and leave all content visible.
+
+The earlier GetLayers Relay reference remains a motion cue for the QA preview's subtle perspective and moving workflow signal. Do not reuse its assets, prompt text, scripts, or brand elements.
 ### Semantic status colors
 
 Status color communicates category, not the full state. Always pair it with readable text and, where it helps, a small icon. Never rely on color alone.
 
 | Meaning | Proposed color | Examples |
 |---|---|---|
-| Success / verified / passed | `#34D399` | Verified report, passed retest |
+| Critical severity | `#EF4444` | Critical defect badge |
+| High severity | `#F97316` | High defect badge |
+| Medium severity | `#EAB308` | Medium defect badge |
+| Low severity | `#3B82F6` | Low defect badge |
+| Success / verified / passed | `#10B981` | Verified report, passed retest |
 | Information / under review / assigned | `#7DB7F2` | Under review, assigned work |
 | Warning / blocked / needs attention | `#F2B84B` | Blocked retest, pending action |
 | Error / rejected / failed | `#F87171` | Rejected report, failed retest |
@@ -127,6 +138,7 @@ Tables should use clear column labels, readable 13–14 px values, aligned numer
 - Indicate the active route with a subtle `#171717` background and clear text contrast. Do not use glowing icons, gradient accents, or oversized rounded buttons.
 - Keep profile and settings controls anchored at the bottom, with suitable separation from the route groups.
 - Support a collapsed icon-only mode. Provide an accessible toggle with an explicit name and tooltip/label for icon-only destinations; preserve keyboard operation and current-page indication.
+- Add a compact **Your applications** group for ShopFlow, TripDesk, and FinDesk, with each item opening its existing playground route and showing its application type as secondary text.
 
 ### Mobile navigation
 
@@ -159,7 +171,7 @@ Use content-driven breakpoints near 640, 768, 960, and 1200 px. Do not force des
 
 ## Motion and transition guidance
 
-Motion should clarify a state change. Keep workspace interactions quiet and brief, generally 120-180 ms, with no overshoot, glow, orbiting art, or perspective transforms. On the public landing page, allow the reference-inspired static split-text treatment, a restrained 4 px app-card hover lift over 200 ms, and one 7-second linear lifecycle marker that travels along the workflow line and shifts from coral to mint. These effects must be hidden or reduced under `prefers-reduced-motion`; essential content remains visible without animation. Keep loading indicators calm and non-blocking.
+Motion should clarify a state change. Keep workspace interactions quiet and brief, generally 120-180 ms, with a smooth cubic-bezier ease, no overshoot, and no glow. On the public landing page, allow the reference-inspired split-text treatment, a restrained 4 px app-card hover lift over 200 ms, and a 7-second lifecycle marker that travels along the workflow line and shifts from coral to mint. The dashboard QA preview may use a subtle perspective window that settles on hover and a looping progress signal through Browse, Cart, Checkout, and Verify. These effects must be hidden or reduced under `prefers-reduced-motion`; essential content remains visible without animation. Keep loading indicators calm and non-blocking.
 ## Implementation boundaries
 
 This document defines visual rules only. Authentication, permissions, RLS, database behavior, scoring, release handoffs, and intentional practice-app defects remain outside visual redesign changes.

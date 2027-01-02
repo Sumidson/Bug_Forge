@@ -1,6 +1,6 @@
 # BugForge UI Redesign Plan
 
-**Status:** Initial visual implementation is applied to the BugForge shell, public landing page, and independent ShopFlow storefront. TypeScript and production builds pass; browser visual review is pending.
+**Status:** The BugForge platform-wide near-black and soft mint theme is applied to public, authentication, workspace, admin, and portfolio surfaces. ShopFlow, TripDesk, and FinDesk remain visually independent. TypeScript and production builds pass; browser visual review is pending.
 
 ## Goal
 
@@ -54,7 +54,7 @@ Prefer small primitives that wrap existing behavior rather than a new UI framewo
 
 ## Review and acceptance criteria
 
-- The platform uses the approved monochromatic palette: `#000000` page background, `#0A0A0A` surfaces, `#262626` borders, `#171717` hover/active surfaces, `#EDEDED` primary text, and `#A1A1A1` secondary text. Semantic colors appear only for meaningful states.
+- The platform uses the approved near-black and soft mint palette: `#050807` page background, `#0A100D` surfaces, `#FFFFFF17` borders, `#171C19` hover/active surfaces, `#EEF5F1` primary text, `#9AABA2` secondary text, and `#A3E5B5` primary accent. Severity and workflow colors remain semantic.
 - A learner can identify the current page, primary action, status, and next step without relying on color alone.
 - Controls and body text remain readable at supported viewport sizes and meet the design system’s WCAG AA contrast targets.
 - Keyboard focus is visible, interactive controls have usable hit areas, and motion respects reduced-motion settings.
@@ -64,10 +64,18 @@ Prefer small primitives that wrap existing behavior rather than a new UI framewo
 
 ## Final.dc.html landing reference
 
-The user-provided HTML is treated as a visual reference for the public BugForge landing page. The implementation retains Inter and adapts the dark green-black canvas, split headline, mint CTA, app-card hover motion, and animated lifecycle marker. Embedded scripts and sample checkout/defect content are not used.
+The user-provided `Final.dc.html` remains a composition and motion reference for the public landing page. Its design is now superseded by the newer `bugforge (1).html` reference described below, while Inter remains the platform font.
+
+## Latest BugForge landing reference
+
+The current landing page adapts the supplied HTML's near-black green canvas, mint accent, centered hero, animated network, translucent QA preview, practice-app cards, workflow steps, and reveal motion. The UI is implemented with the existing Next.js components and CSS, and respects reduced-motion preferences. It uses existing BugForge routes, a real leaderboard link, and a real practice-app selector. It does not import or execute the reference HTML/script or copy sample leaderboard identities and defect answers. Authenticated workspace surfaces retain the previously approved black/charcoal board system and semantic severity palette.
 ## Separate ShopFlow reference
 
 The user-provided fashion storefront reference is recorded in `docs/SHOPFLOW_DESIGN_REFERENCE.md`. It applies to ShopFlow as an independent e-commerce product, not to the BugForge platform shell or the platform monochromatic palette. Keep its future visual pass separately scoped and preserve its intentional QA defects and existing routes.
+
+## QA workspace board reference
+
+The user-provided BugForge workspace board image informs the signed-in shell: charcoal containers, severity-colored badges, grouped defect rows, quiet live status treatment, and compact app shortcuts. Existing authenticated data and route destinations remain the source for platform content. The sample records and user identity shown in the image are not copied.
 ## Approval gate
 
 The user has authorized implementation of the recorded visual direction. The initial pass applies the monochromatic workspace system and Linear-inspired sidebar, adapts the public landing page from `Final.dc.html` while retaining Inter, and keeps ShopFlow separate under its own e-commerce reference. Remaining specialist visual refinement and browser review are pending. Preserve existing routes, roles, auth, backend behavior, and intentional practice-app defects.
