@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfigurationMessage } from "@/lib/supabase/config";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export function ResetPasswordForm() {
     const supabase = createClient();
     if (!supabase) {
       setError(true);
-      setMessage("Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.");
+      setMessage(getSupabaseConfigurationMessage());
       return;
     }
 

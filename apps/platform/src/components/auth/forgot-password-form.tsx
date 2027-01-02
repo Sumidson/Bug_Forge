@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfigurationMessage } from "@/lib/supabase/config";
 
 export function ForgotPasswordForm({ initialMessage }: { initialMessage?: string }) {
   const [email, setEmail] = useState("");
@@ -23,7 +24,7 @@ export function ForgotPasswordForm({ initialMessage }: { initialMessage?: string
     const supabase = createClient();
     if (!supabase) {
       setError(true);
-      setMessage("Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.");
+      setMessage(getSupabaseConfigurationMessage());
       return;
     }
 

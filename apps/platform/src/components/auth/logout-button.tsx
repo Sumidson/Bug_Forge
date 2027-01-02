@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfigurationMessage } from "@/lib/supabase/config";
 
 export function LogoutButton({ className = "button button-outline", onSignedOut }: { className?: string; onSignedOut?: () => void }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function LogoutButton({ className = "button button-outline", onSignedOut 
   async function logout() {
     const supabase = createClient();
     if (!supabase) {
-      setError("Supabase is not configured yet.");
+      setError(getSupabaseConfigurationMessage());
       return;
     }
 

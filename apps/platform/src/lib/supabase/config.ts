@@ -12,6 +12,14 @@ export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   return { url, publishableKey };
 }
 
+export function getSupabaseConfigurationMessage() {
+  if (process.env.NODE_ENV === "development") {
+    return "Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.";
+  }
+
+  return "Supabase authentication is unavailable for this deployment. Please try again later.";
+}
+
 export function getSafeRedirectPath(value: string | null | undefined, fallback = "/dashboard") {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return fallback;

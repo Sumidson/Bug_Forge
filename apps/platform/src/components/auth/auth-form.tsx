@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { getSafeRedirectPath } from "@/lib/supabase/config";
+import { getSafeRedirectPath, getSupabaseConfigurationMessage } from "@/lib/supabase/config";
 
 type Mode = "login" | "register";
 type FieldErrors = Record<string, string>;
@@ -105,7 +105,7 @@ export function AuthForm({
 
       const supabase = createClient();
       if (!supabase) {
-        setMessage("Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.");
+        setMessage(getSupabaseConfigurationMessage());
         setMessageType("error");
         return;
       }
