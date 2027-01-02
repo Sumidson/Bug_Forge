@@ -1,7 +1,10 @@
 {
   "name": "bugforge",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev --workspace @bugforge/platform",
     "dev:platform": "npm run dev --workspace @bugforge/platform",
@@ -23,6 +26,13 @@
     "lint:tripdesk": "npm run lint --workspace @bugforge/tripdesk",
     "typecheck:tripdesk": "npm run typecheck --workspace @bugforge/tripdesk",
     "lint:findesk": "npm run lint --workspace @bugforge/findesk",
-    "typecheck:findesk": "npm run typecheck --workspace @bugforge/findesk"
+    "typecheck:findesk": "npm run typecheck --workspace @bugforge/findesk",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:install": "playwright install chromium",
+    "test:e2e:auth-setup": "node scripts/playwright-auth-setup.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }

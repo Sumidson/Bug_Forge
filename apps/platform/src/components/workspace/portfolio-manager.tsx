@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Copy, Download, ExternalLink, Eye, EyeOff, Save } from "lucide-react";
 
 type Candidate = { id: string; title: string; app_code: string; module: string; detail: string };
@@ -18,12 +18,10 @@ export function PortfolioManager({ initialSlug, initialPublic, initialFeaturedRe
   const [isPublic, setIsPublic] = useState(initialPublic);
   const [featuredReports, setFeaturedReports] = useState(initialFeaturedReports);
   const [featuredCases, setFeaturedCases] = useState(initialFeaturedCases);
-  const [origin, setOrigin] = useState("");
   const [busyKey, setBusyKey] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => setOrigin(window.location.origin), []);
-  const shareUrl = origin ? `${origin}/portfolio/${slug}` : `/portfolio/${slug}`;
+  const shareUrl = `/portfolio/${slug}`;
 
   async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusyKey("settings"); setMessage(""); setError("");
@@ -50,7 +48,7 @@ export function PortfolioManager({ initialSlug, initialPublic, initialFeaturedRe
   }
 
   async function copyLink() {
-    try { await navigator.clipboard.writeText(shareUrl); setMessage("Public portfolio link copied."); setError(""); }
+    try { await navigator.clipboard.writeText(new URL(shareUrl, window.location.origin).toString()); setMessage("Public portfolio link copied."); setError(""); }
     catch { setError("Could not copy the link. Select and copy it from the address below."); }
   }
 

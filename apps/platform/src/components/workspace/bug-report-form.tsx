@@ -18,6 +18,7 @@ const labels: Record<string, string> = { ui: "UI", functional: "Functional", api
 export function BugReportForm({ initial, heading }: { initial?: BugDraft; heading: string }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
+  const submitLock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [reportId, setReportId] = useState(initial?.id ?? "");
@@ -28,7 +29,10 @@ export function BugReportForm({ initial, heading }: { initial?: BugDraft; headin
     if (key === "appCode") setValues((current) => ({ ...current, appCode: value, appVersion: "1.0.0" }));
   }
   async function save(submit: boolean, event?: FormEvent<HTMLFormElement>) {
-    event?.preventDefault(); setBusy(true); setError("");
+    event?.preventDefault();
+    if (submitLock.current) return;
+    submitLock.current = true;
+    setBusy(true); setError("");
     try {
       const body = { ...values };
       delete body.id;
@@ -52,7 +56,7 @@ export function BugReportForm({ initial, heading }: { initial?: BugDraft; headin
       }
       router.push(`/bug-reports/${id}`); router.refresh();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not save the report."); }
-    finally { setBusy(false); }
+    finally { submitLock.current = false; setBusy(false); }
   }
   const input = (key: keyof BugDraft, label: string, required = false, maxLength?: number) => <label className="qa-field">{label}<input value={String(values[key])} onChange={(event) => change(key, event.target.value)} required={required} maxLength={maxLength} /></label>;
   const text = (key: keyof BugDraft, label: string, required = false, maxLength = 5000) => <label className="qa-field qa-field-wide">{label}<textarea value={String(values[key])} onChange={(event) => change(key, event.target.value)} required={required} maxLength={maxLength} rows={key === "stepsToReproduce" ? 5 : 3} /></label>;

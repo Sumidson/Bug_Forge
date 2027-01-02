@@ -21,6 +21,5 @@ export async function POST(request: NextRequest) {
     p_postconditions: String(body.postconditions ?? "").trim(), p_status: body.status, p_steps: steps,
   });
   if (error || !data) return NextResponse.json({ error: "Could not save the test case. Check the QA workspace migration and try again." }, { status: 500 });
-  const { data: saved } = await supabase.from("test_cases").select("id,case_key").eq("id", data).maybeSingle();
-  return NextResponse.json({ id: data, caseKey: saved?.case_key }, { status: body.id ? 200 : 201 });
+  return NextResponse.json({ id: data }, { status: body.id ? 200 : 201 });
 }

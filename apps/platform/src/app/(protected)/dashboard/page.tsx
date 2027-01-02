@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, ArrowRight, BookOpenCheck, Bug, ClipboardList, Clock3, Sparkles, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentProfile, getCurrentUser } from "@/lib/supabase/current-user";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  const { data: profile } = supabase && user ? await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle() : { data: null };
+  const user = await getCurrentUser();
+  const profile = user ? await getCurrentProfile(user.id) : null;
   const metadataName = user?.user_metadata?.full_name;
   const name = profile?.full_name?.trim() || (typeof metadataName === "string" ? metadataName.trim() : "") || user?.email?.split("@")[0] || "there";
   const [bugs, accepted, cases, executions, passed, failed, recentBugs, recentCases, recentExecutions, openAssignments, completedAssignments, recentAssignments, recentFeedback, scoring, workflow] = supabase ? await Promise.all([

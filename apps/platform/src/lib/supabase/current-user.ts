@@ -15,3 +15,15 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     return null;
   }
 });
+
+export const getCurrentProfile = cache(async (userId: string) => {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("full_name, created_at, qa_experience_level, github_url, linkedin_url")
+    .eq("id", userId)
+    .maybeSingle();
+  return error ? null : data;
+});

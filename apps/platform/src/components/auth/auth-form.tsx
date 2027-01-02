@@ -75,48 +75,35 @@ export function AuthForm({
     setEmail(cleanEmail);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const supabase = createClient();
-    if (!supabase) {
-      setMessage("Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.");
-      setMessageType("error");
-      return;
-    }
-
     setLoading(true);
     try {
       if (isRegister) {
-        const { data: signUpData, error } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password: enteredPassword,
-          options: {
-            data: { full_name: String(data.get("name") ?? "").trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-          },
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            fullName: String(data.get("name") ?? "").trim(),
+            email: cleanEmail,
+            password: enteredPassword,
+            confirmPassword: String(data.get("confirm") ?? ""),
+          }),
         });
-
-        if (error) {
-          const duplicateCodes = new Set(["user_already_exists", "email_exists"]);
-          if (duplicateCodes.has(error.code ?? "")) {
-            goToLoginWithConfirmation();
-          } else {
-            setMessage("We couldn’t submit your registration. Check your details and try again.");
-            setMessageType("error");
-          }
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setMessage(result.error || "We could not submit your registration. Check your details and try again.");
+          setMessageType("error");
           return;
         }
-
-        if (signUpData.session) {
-          router.replace(getSafeRedirectPath(nextPath));
-          router.refresh();
-          return;
-        }
-
-        // Supabase intentionally returns an indistinguishable response for an
-        // existing address when email confirmation is enabled.
         goToLoginWithConfirmation();
         return;
       }
 
+      const supabase = createClient();
+      if (!supabase) {
+        setMessage("Supabase is not configured. Add the project URL and publishable key to apps/platform/.env.local.");
+        setMessageType("error");
+        return;
+      }
       const { error } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: enteredPassword,
